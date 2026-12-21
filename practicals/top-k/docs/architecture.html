@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top-K pipeline architecture</title>
+<meta name="claude:search" content="Architecture diagram of a Top-K videos pipeline built with Docker Compose: a producer writes view events to Kafka, Flink counts them per minute into Postgres, a trigger rolls counts into hour, day, month and all-time tables, and a precompute worker caches the top 1,000 in Redis for a Go API behind nginx. Includes a timeline following one view, measured figures and a failure-handling table. A system design explainer, data flow diagram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an engineer's explainer, calm and exact, every number measured.
+   IDEA: a lab poster pinned beside the rack: one big wiring diagram, then the trace of a single view.
+   PICTURE: the full pipeline as two lanes, write path above and read path below, the exactness trigger in magenta.
+   COLOUR and TYPE: oxford blue band, white panels, magenta for the one mechanism that keeps counts exact; Red Hat Display + Text.
+   LAYOUT: title band with key figures, diagram full width, then timeline, failures, and article mapping. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#070f26);--ink:light-dark(#111a33,#e8ecf7);--mut:light-dark(#56607a,#9aa6c4);
+  --band:#0b1f4b;--panel:light-dark(#ffffff,#0f1d40);--soft:light-dark(#f2f4f9,#0c1834);
+  --line:light-dark(#0b1f4b,#7f93c7);--hair:light-dark(#d9deea,#22325c);--acc:light-dark(#e0115f,#ff4d8d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:28px;margin-bottom:18px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff;padding-bottom:clamp(24px,3vw,40px)}
+.top p{max-width:68ch;color:#c9d3ee;margin:14px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:28px}
+.kpi{border-top:2px solid rgba(255,255,255,.35);padding-top:10px}
+.kpi b{display:block;font:700 clamp(24px,3vw,32px)/1.1 "Red Hat Display",sans-serif;white-space:nowrap}
+.kpi span{font-size:14px;color:#c9d3ee}
+.kpi.hot{border-color:#ff4d8d}.kpi.hot b{color:#ff8ab4}
+figure{margin:0}
+.fig{overflow-x:auto;background:var(--soft);border-radius:14px;padding:clamp(8px,2vw,20px)}
+.fig svg{display:block;width:100%;height:auto;min-width:860px;color:var(--ink)}
+figcaption{color:var(--mut);font-size:15px;margin-top:12px;max-width:80ch}
+svg text{fill:currentColor;font-family:"Red Hat Text",sans-serif;font-size:12.5px}
+svg .t{font:700 15px "Red Hat Display",sans-serif}
+svg .m{fill:var(--mut)}
+svg .c{font-family:"Red Hat Mono",monospace;font-size:12px}
+svg .lane{font:700 14px "Red Hat Display",sans-serif;fill:var(--mut)}
+svg .bx{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+svg .grp{fill:none;stroke:var(--line);stroke-width:1.2;stroke-dasharray:6 5}
+svg .pt{fill:var(--soft);stroke:var(--line);stroke-width:1}
+svg .ln{stroke:currentColor;stroke-width:1.6;fill:none}
+svg .ac{stroke:var(--acc);stroke-width:2;fill:none}
+svg .acf{fill:var(--acc)}
+svg .hd{fill:currentColor}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+ol.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--hair)}
+.tl time{font:500 15px "Red Hat Mono",monospace;text-align:right;white-space:nowrap;color:var(--mut)}
+.tl li.key time{color:var(--acc)}
+code{font-family:"Red Hat Mono",monospace;font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-top:1px solid var(--hair)}
+th{font-weight:700;font-size:14px;color:var(--mut);border-top:0}
+.note{font-size:14px;color:var(--mut);margin-top:10px}
+.alt{background:var(--soft)}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.tl li{grid-template-columns:minmax(0,1fr);gap:2px}.tl time{text-align:left}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<header class="band top"><div class="wrap">
+  <h1>Views are counted once per minute in Postgres, then read only from Redis</h1>
+  <p>The Top-K Docker Compose stack from Hello Interview's YouTube Top K breakdown, Postgres path. Writes are batched by Flink and rolled into per-window tables; reads never touch Postgres. Figures below were measured on the first run of this stack.</p>
+  <div class="kpis">
+    <div class="kpi"><b>2,000/s</b><span>live views in, after 600,000 backfilled</span></div>
+    <div class="kpi"><b>~1¾ min</b><span>from a view to its count in Postgres</span></div>
+    <div class="kpi"><b>6 ms</b><span>to read the top 1,000 through nginx</span></div>
+    <div class="kpi hot"><b>0</b><span>miscounted rows, even after killing Flink</span></div>
+  </div>
+</div></header>
+
+<section class="band"><div class="wrap">
+<figure>
+<div class="fig">
+<svg viewBox="0 0 1280 570" role="img" aria-label="Write path: producer sends view events to Kafka, Flink counts them per minute and upserts into Postgres, where a trigger adds each change to hour, day, month and all-time tables. Read path: a precompute worker copies the top 1,000 per window into Redis every 30 seconds, and the API behind nginx reads only Redis.">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd"/></marker>
+    <marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="acf"/></marker>
+  </defs>
+
+  <text class="lane" x="30" y="40">Write path: a view becomes a count</text>
+
+  <!-- Producer -->
+  <rect class="bx" x="30" y="80" width="150" height="130" rx="10"/>
+  <text class="t" x="105" y="118" text-anchor="middle">Producer (Go)</text>
+  <text x="105" y="144" text-anchor="middle">Zipf over 10k videos</text>
+  <text x="105" y="164" text-anchor="middle">2,000 views/s</text>
+  <text class="m" x="105" y="186" text-anchor="middle">+ 2h backfill</text>
+
+  <!-- Kafka -->
+  <rect class="bx" x="270" y="80" width="170" height="130" rx="10"/>
+  <text class="t" x="355" y="112" text-anchor="middle">Kafka</text>
+  <text class="c" x="355" y="132" text-anchor="middle">view-events</text>
+  <g>
+    <rect class="pt" x="289" y="144" width="30" height="28" rx="4"/><text class="m" x="304" y="163" text-anchor="middle">p0</text>
+    <rect class="pt" x="325" y="144" width="30" height="28" rx="4"/><text class="m" x="340" y="163" text-anchor="middle">p1</text>
+    <rect class="pt" x="361" y="144" width="30" height="28" rx="4"/><text class="m" x="376" y="163" text-anchor="middle">p2</text>
+    <rect class="pt" x="397" y="144" width="30" height="28" rx="4"/><text class="m" x="412" y="163" text-anchor="middle">p3</text>
+  </g>
+  <text x="355" y="196" text-anchor="middle">keyed by videoId</text>
+
+  <!-- Flink -->
+  <rect class="bx" x="530" y="80" width="200" height="130" rx="10"/>
+  <text class="t" x="630" y="112" text-anchor="middle">Flink SQL</text>
+  <text x="630" y="138" text-anchor="middle">count per video per minute</text>
+  <text x="630" y="158" text-anchor="middle">30s watermark</text>
+  <text class="m" x="630" y="182" text-anchor="middle">checkpoint every 10s</text>
+
+  <!-- row 1 arrows -->
+  <line class="ln" x1="182" y1="145" x2="266" y2="145" marker-end="url(#ar)"/>
+  <text x="224" y="136" text-anchor="middle">events</text>
+  <line class="ln" x1="442" y1="145" x2="526" y2="145" marker-end="url(#ar)"/>
+  <text x="484" y="136" text-anchor="middle">consume</text>
+  <line class="ln" x1="732" y1="115" x2="826" y2="115" marker-end="url(#ar)"/>
+  <text x="779" y="106" text-anchor="middle">upsert</text>
+
+  <!-- Postgres -->
+  <rect class="grp" x="800" y="50" width="450" height="300" rx="14"/>
+  <text class="t" x="820" y="76">Postgres</text>
+  <rect class="bx" x="830" y="86" width="390" height="58" rx="8"/>
+  <text class="c" x="1025" y="110" text-anchor="middle">video_views_minute</text>
+  <text class="m" x="1025" y="130" text-anchor="middle">one row per video per minute</text>
+
+  <!-- trigger fan-out -->
+  <line class="ac" x1="1025" y1="146" x2="1025" y2="196"/>
+  <line class="ac" x1="876" y1="196" x2="1176" y2="196"/>
+  <line class="ac" x1="876" y1="196" x2="876" y2="212" marker-end="url(#ara)"/>
+  <line class="ac" x1="976" y1="196" x2="976" y2="212" marker-end="url(#ara)"/>
+  <line class="ac" x1="1076" y1="196" x2="1076" y2="212" marker-end="url(#ara)"/>
+  <line class="ac" x1="1176" y1="196" x2="1176" y2="212" marker-end="url(#ara)"/>
+  <text x="1036" y="176" style="fill:var(--acc);font-weight:700">trigger adds NEW − OLD</text>
+
+  <rect class="bx" x="832" y="216" width="88" height="56" rx="8"/>
+  <text class="t" x="876" y="241" text-anchor="middle">hour</text><text class="m" x="876" y="260" text-anchor="middle">per bucket</text>
+  <rect class="bx" x="932" y="216" width="88" height="56" rx="8"/>
+  <text class="t" x="976" y="241" text-anchor="middle">day</text><text class="m" x="976" y="260" text-anchor="middle">per bucket</text>
+  <rect class="bx" x="1032" y="216" width="88" height="56" rx="8"/>
+  <text class="t" x="1076" y="241" text-anchor="middle">month</text><text class="m" x="1076" y="260" text-anchor="middle">per bucket</text>
+  <rect class="bx" x="1132" y="216" width="88" height="56" rx="8"/>
+  <text class="t" x="1176" y="241" text-anchor="middle">all</text><text class="m" x="1176" y="260" text-anchor="middle">per video</text>
+  <text class="m" x="1025" y="300" text-anchor="middle">UNLOGGED tables, indexed on (bucket, views DESC)</text>
+  <text class="m" x="1025" y="320" text-anchor="middle">a replayed row adds 0, so counts stay exact</text>
+
+  <text class="lane" x="30" y="396">Read path: a query never touches Postgres</text>
+
+  <!-- row 2 -->
+  <rect class="bx" x="30" y="430" width="120" height="110" rx="10"/>
+  <text class="t" x="90" y="474" text-anchor="middle">Client</text>
+  <text class="c" x="90" y="498" text-anchor="middle">curl :8000</text>
+
+  <rect class="bx" x="210" y="430" width="150" height="110" rx="10"/>
+  <text class="t" x="285" y="474" text-anchor="middle">nginx</text>
+  <text x="285" y="498" text-anchor="middle">round-robin</text>
+
+  <rect class="bx" x="430" y="430" width="190" height="110" rx="10"/>
+  <text class="t" x="525" y="464" text-anchor="middle">API ×2 (Go)</text>
+  <text class="c" x="525" y="488" text-anchor="middle">GET /views/top-k</text>
+  <text class="m" x="525" y="512" text-anchor="middle">Redis only · ~6 ms</text>
+
+  <rect class="bx" x="700" y="430" width="200" height="110" rx="10"/>
+  <text class="t" x="800" y="464" text-anchor="middle">Redis</text>
+  <text class="c" x="800" y="488" text-anchor="middle">top-k:{window}:{bucket}</text>
+  <text class="m" x="800" y="512" text-anchor="middle">TTL 2h, serves stale</text>
+
+  <rect class="bx" x="980" y="430" width="230" height="110" rx="10"/>
+  <text class="t" x="1095" y="464" text-anchor="middle">Precompute (Go)</text>
+  <text x="1095" y="488" text-anchor="middle">every 30s</text>
+  <text class="m" x="1095" y="512" text-anchor="middle">top 1,000 per window</text>
+
+  <line class="ln" x1="152" y1="485" x2="206" y2="485" marker-end="url(#ar)"/>
+  <text x="180" y="476" text-anchor="middle">HTTP</text>
+  <line class="ln" x1="362" y1="485" x2="426" y2="485" marker-end="url(#ar)"/>
+  <text x="394" y="476" text-anchor="middle">proxy</text>
+  <line class="ln" x1="622" y1="485" x2="696" y2="485" marker-end="url(#ar)"/>
+  <text x="659" y="476" text-anchor="middle">GET</text>
+  <line class="ln" x1="978" y1="485" x2="904" y2="485" marker-end="url(#ar)"/>
+  <text x="941" y="476" text-anchor="middle">SET</text>
+  <line class="ln" x1="1095" y1="352" x2="1095" y2="426" marker-end="url(#ar)"/>
+  <text class="c" x="1106" y="394">SELECT … LIMIT 1000</text>
+</svg>
+</div>
+<figcaption>Every arrow points the way a request travels. Flink turns 2,000 single-view writes a second into one row per video per minute. The magenta trigger rolls each row's change into the four window tables, and that change-only update is what keeps counts exact when Flink replays. Reads stop at Redis.</figcaption>
+</figure>
+</div></section>
+
+<section class="band alt"><div class="wrap cols">
+  <div>
+    <h2>Follow one view</h2>
+    <ol class="tl">
+      <li><time>10:06:12</time><div>The producer sends <code>{"videoId":"vid_00042","ts":"…"}</code>. The hash of the videoId picks the partition, so this video always lands on the same one.</div></li>
+      <li><time>+ ms</time><div>Flink reads it and adds 1 to vid_00042's 10:06 window, held in Flink's state.</div></li>
+      <li class="key"><time>10:07:30</time><div>The watermark (newest event time − 30s) passes 10:07:00, so the 10:06 window closes and emits <code>(vid_00042, 10:06, n)</code>.</div></li>
+      <li class="key"><time>≤ 10:07:32</time><div>The JDBC sink flushes every 2s and upserts the row into <code>video_views_minute</code>. In the same transaction the trigger adds <i>n</i> to hour 10:00, day 7 Dec, month Dec and all-time.</div></li>
+      <li><time>≤ 10:08:02</time><div>On its next 30-second tick, precompute re-reads the top 1,000 for each window from the indexes and rewrites them in Redis.</div></li>
+      <li><time>any time</time><div><code>GET /views/top-k?window=hour</code> does two Redis reads, a pointer and a list, and slices to <i>k</i>.</div></li>
+    </ol>
+    <p class="note">“Last hour” is tumbling: at 10:06 it means 09:00–10:00. Add <code>bucket=current</code> for the hour still in progress.</p>
+  </div>
+  <div>
+    <h2>When something breaks</h2>
+    <table class="stack">
+      <thead><tr><th>Failure</th><th>What happens</th></tr></thead>
+      <tbody>
+        <tr><td>Flink crashes</td><td>It restarts from the last checkpoint and replays Kafka. Re-written minute rows have a change of 0, so nothing is double counted. Tested: 0 mismatches.</td></tr>
+        <tr><td>Precompute stops</td><td>The API keeps serving the last cached lists until the 2h TTL runs out.</td></tr>
+        <tr><td>Cache is empty</td><td>The API returns 503 rather than run a slow scan on Postgres.</td></tr>
+        <tr><td>A view arrives &gt;30s late</td><td>Its window has already closed, so it is dropped. That is the price of 1-minute freshness.</td></tr>
+        <tr><td>Postgres crashes</td><td>Postgres empties UNLOGGED tables after a crash. <code>rebuild_window_tables()</code> rebuilds them from the minute rows.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Where each piece comes from in the article</h2>
+  <table class="stack">
+    <thead><tr><th>Article idea</th><th>In this stack</th><th>Files</th></tr></thead>
+    <tbody>
+      <tr><td>Kafka topic partitioned by videoId</td><td>4 partitions, Murmur2-keyed by videoId</td><td><code>cmd/producer</code></td></tr>
+      <tr><td>Deep dive 2: batch writes with Flink</td><td>1-minute tumbling count, 30s watermark, upsert sink</td><td><code>flink/sql/views-per-minute.sql</code></td></tr>
+      <tr><td>Deep dive 3: per-window tables indexed on views</td><td>Trigger fans each minute row out to hour, day, month and all-time</td><td><code>db/init.sql</code></td></tr>
+      <tr><td>Deep dive 1: precompute on a cron, cache in Redis</td><td>30s loop, top 1,000, 2h TTL</td><td><code>cmd/precompute</code></td></tr>
+      <tr><td>Top-K service behind a load balancer</td><td>Two Go replicas behind nginx</td><td><code>cmd/api</code>, <code>lb/nginx.conf</code></td></tr>
+    </tbody>
+  </table>
+  <p class="note">Not built: sliding windows and Count-Min Sketch (deep dives 4 and 5).</p>
+</div></section>
+
+</body>
+</html>

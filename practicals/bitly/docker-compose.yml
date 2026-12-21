@@ -1,0 +1,129 @@
+# Bitly / URL shortener (Hello Interview problem breakdown), minimal final design:
+#
+#   client -> gateway (nginx) --POST /urls--> write x2 --INCRBY--> Redis (counter)
+#                             |                        \--INSERT--> Postgres
+#                             \--GET /{code}--> read x2 --GET--> Redis (cache-aside)
+#                                                        \--miss--> Postgres
+#
+# One Redis serves as both the cache and the counter. It runs with volatile-lru:
+# only keys with a TTL (cache entries) can be evicted, never the counter.
+#
+#   docker compose up -d --build
+#   docker compose run --rm verify
+#   docker compose --profile hash up -d      # adds write-hash on :8001
+
+x-go-service: &go-service
+  build: .
+  image: bitly-go:latest
+  restart: unless-stopped
+  environment: &go-env
+    PG_DSN: postgres://bitly:bitly@postgres:5432/bitly
+    REDIS_ADDR: redis:6379
+    BASE_URL: http://localhost:${GATEWAY_PORT:-8000}
+    # Must be the same on every write replica: it's part of the code scrambling.
+    CODE_SECRET: ${CODE_SECRET:-73019284561}
+  depends_on: &go-deps
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  # ---------- Storage ----------
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: bitly
+      POSTGRES_PASSWORD: bitly
+      POSTGRES_DB: bitly
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bitly -d bitly"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7
+    command:
+      - redis-server
+      - --maxmemory
+      - 256mb
+      # Evict only keys with a TTL (url:* cache entries), least recently used
+      # first. allkeys-lru could evict url:counter, and the next INCRBY would
+      # restart at 0 and hand out codes that are already used.
+      - --maxmemory-policy
+      - volatile-lru
+      # AOF, so the counter survives a Redis restart.
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # ---------- Services ----------
+  write:
+    <<: *go-service
+    command: ["write"]
+    environment:
+      <<: *go-env
+      CODE_STRATEGY: counter
+      COUNTER_BLOCK: ${COUNTER_BLOCK:-1000}
+    deploy:
+      replicas: 2
+
+  read:
+    <<: *go-service
+    command: ["read"]
+    deploy:
+      replicas: 2
+
+  gateway:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "${GATEWAY_PORT:-8000}:80"
+    depends_on:
+      - write
+      - read
+
+  # Hash strategy for comparison. HASH_LEN=3 gives only 62^3 = 238,328 codes,
+  # so 2,000 URLs give about 8 collisions (birthday bound n²/2N), exercising salt+1 retries.
+  # Its codes go into the same table, so they also resolve through the gateway.
+  write-hash:
+    <<: *go-service
+    profiles: ["hash"]
+    command: ["write"]
+    environment:
+      <<: *go-env
+      CODE_STRATEGY: hash
+      HASH_LEN: ${HASH_LEN:-3}
+      HASH_MAX_RETRIES: "10"
+    ports:
+      - "${HASH_PORT:-8001}:8080"
+
+  # docker compose run --rm verify
+  verify:
+    <<: *go-service
+    profiles: ["tools"]
+    restart: "no"
+    command: ["verify"]
+    environment:
+      <<: *go-env
+      API_URL: http://gateway
+      HASH_URL: http://write-hash:8080
+    depends_on:
+      - gateway
+
+volumes:
+  pgdata:
+  redisdata:

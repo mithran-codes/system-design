@@ -1,0 +1,210 @@
+# Top-K videos (Hello Interview "YouTube Top K"), Postgres path:
+#
+#   producer -> Kafka (view-events, keyed by videoId)
+#            -> Flink SQL (1-minute tumbling count per video, 30s watermark)
+#            -> Postgres video_views_minute --trigger--> hour/day/month/all tables
+#            -> precompute (every 30s, top 1000 per window) -> Redis
+#            -> api x2 behind nginx  (GET /views/top-k)
+
+x-go-service: &go-service
+  build: .
+  image: topk-go:latest
+  restart: unless-stopped
+  environment: &go-env
+    KAFKA_BROKERS: kafka:9092
+    PG_DSN: postgres://topk:topk@postgres:5432/topk
+    REDIS_ADDR: redis:6379
+
+x-flink: &flink
+  build: ./flink
+  image: topk-flink:latest
+  environment:
+    - |
+      FLINK_PROPERTIES=
+      jobmanager.rpc.address: jobmanager
+      rest.address: jobmanager
+      taskmanager.numberOfTaskSlots: 4
+      taskmanager.memory.process.size: 1600m
+      parallelism.default: 2
+
+services:
+  # ---------- Kafka (Redpanda) ----------
+  kafka:
+    image: docker.redpanda.com/redpandadata/redpanda:v23.2.1
+    command:
+      - redpanda
+      - start
+      - --mode
+      - dev-container
+      - --kafka-addr
+      - internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr
+      - internal://kafka:9092,external://127.0.0.1:19092
+    ports:
+      - "19092:19092"
+    healthcheck:
+      test: ["CMD", "rpk", "cluster", "info", "--brokers", "127.0.0.1:9092"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  # Creates the topic once. 4 partitions; producers key by videoId so a
+  # video's views always land on the same partition.
+  kafka-init:
+    image: docker.redpanda.com/redpandadata/redpanda:v23.2.1
+    depends_on:
+      kafka:
+        condition: service_healthy
+    restart: "no"
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        rpk topic describe view-events --brokers kafka:9092 >/dev/null 2>&1 ||
+          rpk topic create view-events --partitions 4 --replicas 1 --brokers kafka:9092
+        rpk topic describe view-events --brokers kafka:9092
+
+  console:
+    image: docker.redpanda.com/redpandadata/console:v2.3.8
+    environment:
+      KAFKA_BROKERS: kafka:9092
+    ports:
+      - "8080:8080"
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  # ---------- Storage ----------
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: topk
+      POSTGRES_PASSWORD: topk
+      POSTGRES_DB: topk
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U topk -d topk"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # ---------- Flink ----------
+  jobmanager:
+    <<: *flink
+    command: jobmanager
+    ports:
+      - "8081:8081"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8081/overview >/dev/null"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  taskmanager:
+    <<: *flink
+    command: taskmanager
+    depends_on:
+      jobmanager:
+        condition: service_healthy
+
+  # One-shot: submits views-per-minute.sql unless that job is already running.
+  flink-sql:
+    <<: *flink
+    restart: "no"
+    depends_on:
+      jobmanager:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./flink/sql:/opt/flink/sql:ro
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        if wget -qO- http://jobmanager:8081/jobs/overview | tr '}' '\n' \
+             | grep '"name":"views-per-minute"' | grep -q '"state":"RUNNING"'; then
+          echo "views-per-minute is already running; nothing to do"
+          exit 0
+        fi
+        printf 'jobmanager.rpc.address: jobmanager\nrest.address: jobmanager\nrest.port: 8081\n' \
+          >> /opt/flink/conf/flink-conf.yaml
+        # sql-client exits 0 even when a statement fails, so check its output.
+        /opt/flink/bin/sql-client.sh -f /opt/flink/sql/views-per-minute.sql 2>&1 | tee /tmp/sql.log
+        if grep -q '\[ERROR\]' /tmp/sql.log; then echo "Flink SQL failed" >&2; exit 1; fi
+
+  # ---------- Go services ----------
+  producer:
+    <<: *go-service
+    command: ["producer"]
+    environment:
+      <<: *go-env
+      RATE: ${RATE:-2000}                          # live events/sec
+      NUM_VIDEOS: ${NUM_VIDEOS:-10000}
+      BACKFILL_MINUTES: ${BACKFILL_MINUTES:-120}   # history to generate on an empty topic
+      BACKFILL_PER_MINUTE: ${BACKFILL_PER_MINUTE:-5000}
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+
+  precompute:
+    <<: *go-service
+    command: ["precompute"]
+    environment:
+      <<: *go-env
+      INTERVAL: 30s
+      CACHE_TTL: 2h
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  api:
+    <<: *go-service
+    command: ["api"]
+    deploy:
+      replicas: 2
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  lb:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./lb/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "8000:80"
+    depends_on:
+      - api
+
+  # docker compose run --rm verify
+  verify:
+    <<: *go-service
+    profiles: ["tools"]
+    restart: "no"
+    command: ["verify"]
+    environment:
+      <<: *go-env
+      API_URL: http://lb
+    depends_on:
+      - lb
+      - postgres
+
+volumes:
+  pgdata:
