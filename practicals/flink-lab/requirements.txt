@@ -1,0 +1,3 @@
+Flask>=3.0,<4
+confluent-kafka>=2.14,<3  # Kafka producer backed by the native librdkafka library.
+numpy>=1.26,<3  # Used by generate-fake-clicks-data.py.

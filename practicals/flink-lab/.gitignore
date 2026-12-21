@@ -1,0 +1,7 @@
+.simulation-control.json
+.traffic-metrics.bin
+__pycache__/
+flink-jobs/target/
+.click-audit.sqlite
+.click-audit.sqlite-shm
+.click-audit.sqlite-wal
