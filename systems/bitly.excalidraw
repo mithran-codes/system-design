@@ -38,7 +38,10 @@
       "containerId": null,
       "originalText": "APIs:\nuid retrieved from session cookies\n\n\nPOST /v1/urls/\n{\n    originalUrl,\n    customAlias?,\n    expiryDate?\n}\n->\n{\n    shortUrl\n}\n\n\nGET /<shortCode>\n-> 302 redirect to originalUrl\n",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "Q2iGJFPYvGamiXiAIySnL",
@@ -73,7 +76,8 @@
       ],
       "updated": 1768131478468,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null
     },
     {
       "id": "EcLLlPaYAvQ-XJy-VWC0z",
@@ -110,7 +114,10 @@
       "containerId": "Q2iGJFPYvGamiXiAIySnL",
       "originalText": "Functional Requirements:\n\n- Create short url from long url\n    - Optional custom alias\n    - Optional expiration time\n- Access original url from short url",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "mYjWl2Dm29i01qH7ZcAAK",
@@ -145,7 +152,8 @@
       ],
       "updated": 1768131469068,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null
     },
     {
       "id": "hWGQb8IZGBRdMXl35NFxY",
@@ -182,7 +190,10 @@
       "containerId": "mYjWl2Dm29i01qH7ZcAAK",
       "originalText": "Non Functional Requirements:\n\n- Ensure uniqueness of short url\n- Low latency redirection (< 100ms)\n- A >> C (Available 99.99%)\n- Scale to 1B urls and 100M DAU",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "HQvVHWDpNysKYkziDsg_2",
@@ -217,7 +228,8 @@
       ],
       "updated": 1768131466101,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null
     },
     {
       "id": "JqpkUVOP7rGLgEnEz8toX",
@@ -254,7 +266,10 @@
       "containerId": "HQvVHWDpNysKYkziDsg_2",
       "originalText": "Entities:\n\n- Original URL\n- Short URL\n- User",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "IGCJdagLtlPyKNV5hnr_3",
@@ -297,15 +312,16 @@
       ],
       "updated": 1775228098084,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null
     },
     {
       "id": "P3g7r6v6suy7bLupuxrcp",
       "type": "text",
       "x": 3480.201143336598,
-      "y": 2274.7418296231895,
+      "y": 2262.2418296231895,
       "width": 158.3598175048828,
-      "height": 125,
+      "height": 150,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -319,22 +335,25 @@
       "index": "aR",
       "roundness": null,
       "seed": 721686126,
-      "version": 378,
-      "versionNonce": 1288668112,
+      "version": 395,
+      "versionNonce": 230488474,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1775226136960,
+      "updated": 1797299616109,
       "link": null,
       "locked": false,
-      "text": "API Gateway\n\n- authentication\n- rate limiting\n- routing",
+      "text": "API Gateway\n\n- load balancing\n- authentication\n- rate limiting\n- routing",
       "fontSize": 20,
       "fontFamily": 5,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "IGCJdagLtlPyKNV5hnr_3",
-      "originalText": "API Gateway\n\n- authentication\n- rate limiting\n- routing",
+      "originalText": "API Gateway\n\n- load balancing\n- authentication\n- rate limiting\n- routing",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "-w4ajCGabCCC5vgt00DMc",
@@ -371,7 +390,10 @@
       "containerId": null,
       "originalText": "Deep Dives",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "JbQd-IenSwI89ZDRoOG0P",
@@ -408,7 +430,10 @@
       "containerId": null,
       "originalText": "1) How can we ensure short urls are unique?\n\n\nRequirements:\n- Short codes unique.\n- Short codes short as possible\n- Short codes efficiently generated.\n\n\nBAD SOLUTION: Long Url Prefix\n\n→ Use a fixed prefix of the input url as the short code\n→ Take first N (eg: 8) characters of url and use as short code. www.linkedin.com/in/evan-king-40072280/  In this case www.short.ly/www.link\n\nChallenges\n→ Fails uniqueness constraint\nwww.linkedin.com/in/evan-king-40072280/ & www.linkedin.com/in/stefanmai/ both map to www.short.ly/www.link\n\n\n\nGREAT SOLUTION: Hash Function\n\n→ Random number generator (RNG) to create short codes. Generates random number each time a new URL is shortened & used as short code\n→ Can use common RNG fns like JS's Math.random() or more robust cryptographic RNG fns for increased unpredictability\n→ RNGs don't provide enough entropy to ensure short codes are unique\n\n→ Use a hash function like SHA-256 to generate a fixed-size hash code instead\n→ Pure hash functions are deterministic: long URL always maps to same short code without needing to query DB\n→ May not be desirable (multiple codes per URL or want to prevent guessability/adversarial preimages), For latter, can add a secret salt or nonce (HMAC)\n→ Take the output and encode it using a base62 encoding scheme & take first N chars as short code. N is determined based on the number of characters needed to minimize collisions (e.g., 8 characters gives 62^8 ≈ 218 trillion possible codes).\n\n\nChallenges\n→ There's still chance of generating duplicate short codes as the number of stored URLs increases.\n→ At large scale this can become non-negligible, requiring retries and database checks to enforce uniqueness\n\n→ To reduce collisions, we need higher entropy, which means generating longer short codes. However, longer codes negate the benefit of having a short URL.\n→ Detecting and resolving collisions also adds database lookups on insertion, introducing latency and complexity. This creates a tradeoff between uniqueness, shortness, and efficiency—making it difficult to optimize all three simultaneously.\n\n→ To handle collisions, implement a UNIQUE constraint on the short code column and retry with bounded attempts (e.g., max 3-5 retries) before falling back to a different strategy or returning an error.\n→ Upon saving to the database, we'll get an error if the short code already exists. In this case, we can simply retry the process with a random salt added to the hash function.\n\n\n\nGREAT SOLUTION: Unique Counter with Base62 Encoding\n\n→ \"Avoids collisions\" by incrementing a counter for each new url, & encoding it using base62 to ensure compacted representation\n→ Each counter value is unique, eliminating risk of collisions without needing additional checks\n→ Incrementing a counter and encoding it is computationally efficient, supporting high throughput\n→ With proper distributed counter management, system can scale horizontally to handle massive numbers of URLs\n\n→ Short code can be decoded back to the original ID, for database lookups\n\n\nChallenges\n→ Maintaining single distributed global counter,  can be difficult due to synchronization issues\n→ Sequential counters produce predictable short codes, making URL enumeration possible. Attackers can iterate through codes to discover all URLs.\n→ Can be overcome by applying a reversible transformation (like XOR with a secret key) before base62 encoding, or accept the tradeoff since short URLs are often meant to be shared publicly anyway\n\n→ Size of short code increases over time with this method\n",
       "autoResize": false,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "pIPigoQ79kMTSulNiV_td",
@@ -445,7 +470,10 @@
       "containerId": null,
       "originalText": "2) How can we ensure that redirects are fast?\n\n\nWithout optimization, system needs to check every single pair of short and original URLs in the database on read. Process, is called \"full table scan,\" & can be incredibly slow, as the number of URLs grows into the millions or billions\n\n\n\nGOOD SOLUTION: Add an Index\n\n→ Designate short code as the primary key. This automatically creates an index and adds a uniqueness constraint.\n→ We get the benefits of both indexing and data integrity, as the database will enforce uniqueness and optimize queries on this field.\n\n\nChallenges\n→ While disk I/O is slower than memory access, it's not prohibitively slow.\n→ SSD can handle 100,000 IOPS, which is quite fast for many applications.\n\n→ Main challenge is the sheer volume of read operations.\n→ With 100M DAU, assuming each user performs an average of 5 redirects per day, we're looking at:\n\n100,000,000 users * 5 redirects = 500,000,000 redirects per day\n500,000,000 / 86,400 seconds ≈ 5,787 redirects per second\n\n→ Most redirects will occur during peak hours, so we need to design for high-traffic spikes. Multiplying by 100x to handle the spikes means we need to handle ~600k read operations per second.\n\n→ DB won't be able to keep up. High read load leads to increased response times, potential timeouts, & might affect other database operations like URL shortening.\n\n\n\nGREAT SOLUTION: Implementing an In-Memory Cache (e.g., Redis)\n\n→ Cache can stores frequently accessed mappings of short codes to long URLs\n→ We could use a cache aside strategy\n\n{ shortCode: originalUrl }\n\n\nChallenges\n→ Cache invalidation can be complex, when updates or deletions occur (though this issue is minimized since URLs are mostly read-heavy and rarely change)\n→ Cache needs time to \"warm up,\" initial requests will still hit database until cache is populated\n→ Memory limitations require careful decisions about cache size, eviction policies (e.g., LRU), and which entries to store\n→ Introducing cache adds complexity to the system architecture, need to discuss invalidation (TTL as backup & CDC/output table triggered by updates/deletes) and discuss the tradeoffs (to handle the higher read load, we introduce the cache)\n\n\n\nGREAT SOLUTION: Leveraging Content Delivery Networks (CDNs) and Edge Computing\n\n→ Short URL domain is served through a CDN with Points of Presence (PoPs) geographically distributed around the world\n→ CDN nodes cache short codes to long URL mappings. Redirect requests are handled closer to user's location\n→ Going further, redirect logic can be deployed to edge using platforms like Cloudflare Workers or AWS Lambda@Edge. Redirection happens directly at CDN level without reaching origin server, meaningfully reducing the latency\n\n\nChallenges\n→ Managing cache invalidation & consistency across CDN nodes can be complex.\n→ Debugging & monitoring in a distributed edge environment can be more challenging compared to centralized servers\n→ Trading cost and complexity for performance. Whether or not is worth it depends on factors like company price sensitivity, user experience requirements, and traffic patterns",
       "autoResize": false,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "3YCUGV7y8MJ4GcRq52F-n",
@@ -482,7 +510,10 @@
       "containerId": null,
       "originalText": "3) How can we scale to support 1B shortened urls and 100M DAU?\n\n\n\nSize of our database:\n→ Each row in our database consists of a \n        → short code (~8 bytes),\n        → long URL (~100 bytes),\n        → creationTime (~8 bytes),\n        → optional custom alias (~100 bytes), &\n        → expiration date (~8 bytes).\nThis totals to ~200 bytes per row. We can round up to 500 bytes to account for any additional metadata like the creator id, analytics id, etc.\n→ 1B mappings, we're looking at 500 bytes * 1B rows = 500GB of data\n→ If we were to hit a hardware limit, we could always shard our data across multiple servers but a single Postgres instance, for example, should do for now\n\n\n\nSo what database technology should we use?\n\n→ We could estimate that maybe 100k new urls are created per day. 100k new rows per day is ~1 row per second (100,000 ÷ 24 hours = ~4,167 per hour → 4,167 ÷ 60 minutes = ~69 per minute → 69 ÷ 60 seconds = ~1.15 per second)\n→  any reasonable database technology should do (ie. Postgres, MySQL, DynamoDB, etc).\n\n\n\nBut what if the DB goes down?\n\n→ Few different strategies to ensure high availability\n        → Database Replication: create multiple identical copies of our database on different servers. If one server goes down, we can redirect to another\n        → Database Backup: backup system that periodically takes a snapshot of our database and stores it in a separate location\n→ Both add operational complexity & overhead\n\n\n\nSeparate the services to read & write, allows us to horizontally scale each service independently based on their specific demands\n\n\n\nBut what about our counter?\n→ Overhead of additional network request is negligible compared to time taken to perform other operations\n→ Counter needs to be accessible to all instances of the Write Service so that they can all agree on the next value\n→ Redis instance can be used to store counter and any other metadata that needs to be shared across instances of the Write Service\n→ Redis is single-threaded and is very fast for this use case, also supports atomic increment operations\n\n\n\nBut should we be concerned about the overhead of an additional network request for each new write request?\n\n→ Could use a technique called \"counter batching\" to reduce the number of network requests\n        → Write Service instance requests a batch of counter values from Redis (e.g., 1000 values at a time).\n        → Redis instance increments the counter by 1000 & returns start of the batch.\n        → Write Service instance can use these 1000 values locally without needing to contact Redis for each new URL\n        → When the batch is exhausted, the Write Service requests a new batch.\n\n→ To ensure HA of counter service, can use Redis Sentinel or Redis Cluster with automatic failover. A single Redis instance can handle 100k+ operations per second, far exceeding typical URL shortening rates, especially with counter batching.\n\n→ For multi-region deployment, allocate disjoint counter ranges to each region (e.g., region A gets 0-1B, region B gets 1B-2B) to avoid cross-region coordination. Writes go to the local region's Redis, while reads can be served globally via distributed caches.\n\n→ If Redis fails before replicating the latest counter, you might lose a few values, but since we only need uniqueness (not continuity), this is acceptable. The database's UNIQUE constraint on short_code provides the ultimate safety net.\n",
       "autoResize": false,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "cfYqGRlKKmHcaz5v3a6Yf",
@@ -521,7 +552,9 @@
       ],
       "updated": 1775229043289,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null,
+      "arc": null
     },
     {
       "id": "Js21WqXXs19I5aIwhqdST",
@@ -558,7 +591,10 @@
       "containerId": "cfYqGRlKKmHcaz5v3a6Yf",
       "originalText": "Client",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "QUpqt_9atiPg80TH4G4VR",
@@ -611,7 +647,7 @@
       "startArrowhead": "arrow",
       "endArrowhead": "arrow",
       "elbowed": false,
-      "moveMidPointsWithElement": false
+      "created": null
     },
     {
       "id": "sHB_1k09vSyR8S3loKlPC",
@@ -658,7 +694,8 @@
       ],
       "updated": 1775235051112,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null
     },
     {
       "id": "iUFx-a9ReurPB-x_ToztK",
@@ -695,7 +732,10 @@
       "containerId": "sHB_1k09vSyR8S3loKlPC",
       "originalText": "Write service\n- generate short url\n- save to DB",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "yNEMLuP_JxcP_wWW0w5fw",
@@ -742,7 +782,8 @@
       ],
       "updated": 1775234919234,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null
     },
     {
       "id": "Efp_Pv_ACrM-4EjGaBF4j",
@@ -779,7 +820,10 @@
       "containerId": "yNEMLuP_JxcP_wWW0w5fw",
       "originalText": "Read service\n- lookup original url\n- return with 302 redirect",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "7QoMQgXvdUfxkINtGw_33",
@@ -839,7 +883,7 @@
       "startArrowhead": "arrow",
       "endArrowhead": "arrow",
       "elbowed": false,
-      "moveMidPointsWithElement": false
+      "created": null
     },
     {
       "id": "LPkWcjakyb9gGN66Hj9_P",
@@ -899,7 +943,7 @@
       "startArrowhead": "arrow",
       "endArrowhead": "arrow",
       "elbowed": false,
-      "moveMidPointsWithElement": false
+      "created": null
     },
     {
       "id": "aPssKASItAcpObCyS3WD9",
@@ -959,7 +1003,7 @@
       "startArrowhead": null,
       "endArrowhead": "arrow",
       "elbowed": false,
-      "moveMidPointsWithElement": false
+      "created": null
     },
     {
       "id": "9RSXpO6QURspWxwhz4YKQ",
@@ -994,7 +1038,8 @@
       ],
       "updated": 1775268558950,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null
     },
     {
       "id": "H_bxv9On9-lMiTTfgL-qs",
@@ -1031,7 +1076,10 @@
       "containerId": "9RSXpO6QURspWxwhz4YKQ",
       "originalText": "Choosing the right HTTP method (verb) to use.\n\n→ POST (Create) → ➕\n→ GET (Read) → 🔍\n→ PUT (Update) → ✏️\n→ DELETE (Delete) → 🗑️",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "jiekSUidM_ncPmK4qEXYn",
@@ -1066,7 +1114,8 @@
       ],
       "updated": 1775268565015,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null
     },
     {
       "id": "eRP17vUBGK-w5x0lKVBpG",
@@ -1103,7 +1152,10 @@
       "containerId": "jiekSUidM_ncPmK4qEXYn",
       "originalText": "🔀 2 types of HTTP redirects:\n\n→ 📌 301 (Permanent Redirect)\n        → 🏠 Resource permanently moved to target URL.\n        → 💾 Browsers cache this response.\n        → ⚡ Subsequent requests go directly to long URL, bypassing our server.\n\nHTTP/1.1 301 Moved Permanently\nLocation: https://www.original-long-url.com\n\n→ 🔄 302 (Found)\n        → 📍 Resource temporarily located at different URL.\n        → 🚫 Browsers do not cache this response.\n        → 🔁 Future requests always go through our server first.\n\nHTTP/1.1 302 Found\nLocation: https://www.original-long-url.com\n\n✅ 302 redirect is often preferred because:\n    → 🎮 More control over redirection, allowing to update or expire links when needed.\n    → 🛡️ Prevents browsers caching redirects, can cause consistency issues when we need\nto change or delete the short URL.\n    → 📊 Allows to track click statistics for each short URL (even though this is out of scope for this design).",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "y3IyYkIO3YRdtySwaxj2P",
@@ -1138,7 +1190,8 @@
       ],
       "updated": 1779887625206,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null
     },
     {
       "id": "hkCs3Ol4LAZmVjZIAM0N9",
@@ -1175,7 +1228,10 @@
       "containerId": "y3IyYkIO3YRdtySwaxj2P",
       "originalText": "Why base62? 🤔\n\n→ Compact representation of numbers that uses 62 characters (a-z, A-Z, 0-9). 🔤\n→ It's 62 and not the more common base64 is because we exclude + and / - the slash is a path separator in URLs 🛤️ and the + can be interpreted as a space in query strings. 🚫\npythoninput_url = \"https://www.example.com/some/very/long/url\" 🔗\n\n# Canonicalize URL (lowercase host, strip default ports, normalize trailing slash, etc.) 🧹\ncanonical_url = canonicalize(input_url)\nhash_code = hash_function(canonical_url) #️⃣\nshort_code_encoded = base62_encode(hash_code) 🔢\nshort_code = short_code_encoded[:8] # 8 characters ✂️\n\n\nBase62 Encoding & Text Length\n\n→ Base62 does not shorten text — it almost always makes it longer\n→ Base62 is a representation format for numbers/binary, not a compression algorithm\n\n\nWhy text gets longer\n\n→ Plain ASCII already uses ~95 printable characters — more than Base62's 62\n→ Fewer symbols = more characters needed to represent the same data\n→ \"hello\" (5 chars) → Base62 → \"7tQLFHz\" (7 chars) ⚠️\n\nWhat Base62 is actually for\n\nUse case                                                 Why it helps\nRepresenting large integers              Shorter than Base10 or Base16\nURL tokens / short IDs                       URL-safe, compact vs raw numbers\nEncoding binary/hash data                Makes binary printable and URL-safe\n\n→ Input is always a number or raw binary — not human-readable text\n\n\n🗜️ If you want to actually shorten text\n\n→ Use a compression algorithm: gzip, zstd, brotli\n→ These find patterns and redundancy in content — Base62 is blind to structure entirely\n⚠️ Tradeoff: Encoding vs Compression\n→ Encoding (Base62) = changes representation, never reduces size of text\n→ Compression (gzip etc.) = reduces size by exploiting patterns, but output is binary (not human-readable)\n\n\nOne-liner\n\n→ Base62 makes numbers shorter to represent — applied to text it makes things longer. For actual size reduction, use compression.",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "_0Fxf1ZO26UossG_QxuOC",
@@ -1210,7 +1266,8 @@
       ],
       "updated": 1779887786265,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null
     },
     {
       "id": "FsmaIecrKklS69PVcgK4R",
@@ -1247,7 +1304,10 @@
       "containerId": "_0Fxf1ZO26UossG_QxuOC",
       "originalText": "🔴 Redis Sentinel\n\nDesigned for high availability — makes sure Redis stays up even if the primary node fails.\n\n→ 🏗️ Setup: One primary node + one or more replicas\n→ 👀 Sentinel processes monitor the primary and replicas\n→ 🚨 If primary goes down, Sentinel automatically promotes a replica to primary (failover)\n→ 📦 All nodes hold the full dataset\n→ 📖 Reads can be distributed across replicas, but all writes go to the single primary\n\n\n[Sentinel] [Sentinel] [Sentinel] (sentinel cluster)\n     ↓\n[Primary] → replicates to → [Replica 1] [Replica 2]\n\n\n→ ✅ Good for: apps that need reliability but whose data fits on one machine\n\n🔵 Redis Cluster\n\nDesigned for horizontal scaling — splits data across multiple nodes so you can store more than one machine can hold.\n\n→ 🗂️ Data is sharded across nodes using hash slots (16,384 total slots split between nodes)\n→ 📦 Each node only holds a portion of the dataset\n→ ✍️ Writes go to whichever node owns that key's hash slot\n→ 🔁 Each node also has its own replicas for failover\n\n[Node 1 + Replica]   [Node 2 + Replica]   [Node 3 + Replica]\n  slots 0-5460         slots 5461-10922      slots 10923-16383\n\n→ ✅ Good for: apps whose data outgrows a single machine\n\n🤔 Key Difference\n\n                                            Sentinel                             Cluster\n\nPurpose                        High availability              Horizontal scaling\nData distribution       Full copy on each node     Sharded across nodes\nScales storage                         ❌                                    ✅\nAutomatic failover                  ✅                                     ✅\nComplexity                   🟡 Medium                           🔴 Higher\n\n→ 💡 Simple rule: if your data fits on one machine but you need it to stay up → Sentinel. If your data is too big for one machine → Cluster.\n\nCounter is supported in both modes, but in cluster mode, it will reside on a single shard, we will not be able to use multiple counters(on different shards), as they will all have different values",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "unKhLpa5-2DrKWeGyiuWI",
@@ -1282,7 +1342,8 @@
       ],
       "updated": 1779875225236,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null
     },
     {
       "id": "yYVYJUO0Y4eE0L49SNkA3",
@@ -1319,7 +1380,10 @@
       "containerId": "unKhLpa5-2DrKWeGyiuWI",
       "originalText": "Deduplication:\n\n→ 🔍 Deduplication: check if this exact long URL was already shortened and return the existing short code\n\n→ 👥 Most shorteners allow multiple short codes for same long URL. Different users may want separate expiration dates, independent analytics, or different custom aliases.\n\n→ ⚖️ Deduplication trades off storage efficiency for these features",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "Cru_YT4OsL_iLayzv00Iq",
@@ -1354,7 +1418,8 @@
       ],
       "updated": 1775268530099,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null
     },
     {
       "id": "SdqPQBXxxO8CwKYj6bsdc",
@@ -1391,7 +1456,10 @@
       "containerId": "Cru_YT4OsL_iLayzv00Iq",
       "originalText": "→ 💥 To prevent custom aliases from colliding with future counter-generated codes, consider prefixing generated codes with a character that custom aliases can't use, or store them in separate namespaces\n\n→ 🪶 Prefix approach (like prefixing generated codes with ~ or $) is essentially a lightweight version of namespacing — you're encoding the namespace into the value itself rather than the storage structure",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "bMJwbpHiSCxyII5SFy7pP",
@@ -1426,7 +1494,8 @@
       ],
       "updated": 1779874998703,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null
     },
     {
       "id": "Wy-Qaszp-9MG74NsbG4vY",
@@ -1463,7 +1532,10 @@
       "containerId": "bMJwbpHiSCxyII5SFy7pP",
       "originalText": "Return Codes:\n\n→ ✅ If short code is found and hasn't expired (by comparing the current date to the expiration date in the database), the server retrieves the corresponding long URL. 302\n\n→ 🔍❌ Not found URLs, return 404.\n\n→ 💀 Expired URLs, return 410 Gone status.",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "_xyYS2oMv1_yu1DeLMq4c",
@@ -1506,7 +1578,49 @@
       ],
       "updated": 1775234936555,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null,
+      "arc": null
+    },
+    {
+      "id": "MTCCYyqnz1H2nZhocccjH",
+      "type": "text",
+      "x": 4953.5845982525525,
+      "y": 2301.3553324301074,
+      "width": 93.91990661621094,
+      "height": 25,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "b23G",
+      "roundness": null,
+      "seed": 1592733136,
+      "version": 71,
+      "versionNonce": 206168774,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797299564601,
+      "link": null,
+      "locked": false,
+      "text": "Database",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "_xyYS2oMv1_yu1DeLMq4c",
+      "originalText": "Database",
+      "autoResize": true,
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "AIJvwgFD4izg1SOvOaE1l",
@@ -1566,44 +1680,7 @@
       "startArrowhead": "arrow",
       "endArrowhead": "arrow",
       "elbowed": false,
-      "moveMidPointsWithElement": false
-    },
-    {
-      "id": "MTCCYyqnz1H2nZhocccjH",
-      "type": "text",
-      "x": 4953.5845982525525,
-      "y": 2301.3553324301074,
-      "width": 93.91990661621094,
-      "height": 25,
-      "angle": 0,
-      "strokeColor": "#1e1e1e",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 2,
-      "strokeStyle": "solid",
-      "roughness": 1,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": null,
-      "index": "b24",
-      "roundness": null,
-      "seed": 1592733136,
-      "version": 70,
-      "versionNonce": 53120464,
-      "isDeleted": false,
-      "boundElements": [],
-      "updated": 1775234936555,
-      "link": null,
-      "locked": false,
-      "text": "Database",
-      "fontSize": 20,
-      "fontFamily": 5,
-      "textAlign": "center",
-      "verticalAlign": "middle",
-      "containerId": "_xyYS2oMv1_yu1DeLMq4c",
-      "originalText": "Database",
-      "autoResize": true,
-      "lineHeight": 1.25
+      "created": null
     },
     {
       "id": "fDrOwKvSFcnQ1RxEFWLTo",
@@ -1642,7 +1719,9 @@
       ],
       "updated": 1775235063352,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null,
+      "arc": null
     },
     {
       "id": "0B_OxCEvbwkPzmhHaR8Po",
@@ -1679,7 +1758,10 @@
       "containerId": "fDrOwKvSFcnQ1RxEFWLTo",
       "originalText": "Global counter",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "yf_3Fl_iTJhYjTz_e9tQB",
@@ -1718,7 +1800,49 @@
       ],
       "updated": 1775235243997,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null,
+      "arc": null
+    },
+    {
+      "id": "fmvFsHG4lKZiztLykeV3O",
+      "type": "text",
+      "x": 4702.235064882553,
+      "y": 2874.999873502316,
+      "width": 63.279937744140625,
+      "height": 50,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "b27G",
+      "roundness": null,
+      "seed": 1265256240,
+      "version": 97,
+      "versionNonce": 533664922,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797299564601,
+      "link": null,
+      "locked": false,
+      "text": "Cache\n(redis)",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "yf_3Fl_iTJhYjTz_e9tQB",
+      "originalText": "Cache\n(redis)",
+      "autoResize": true,
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "L6ckGRr5kPmJk8Q-oeTdH",
@@ -1778,44 +1902,7 @@
       "startArrowhead": "arrow",
       "endArrowhead": "arrow",
       "elbowed": false,
-      "moveMidPointsWithElement": false
-    },
-    {
-      "id": "fmvFsHG4lKZiztLykeV3O",
-      "type": "text",
-      "x": 4702.235064882553,
-      "y": 2874.999873502316,
-      "width": 63.279937744140625,
-      "height": 50,
-      "angle": 0,
-      "strokeColor": "#1e1e1e",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 2,
-      "strokeStyle": "solid",
-      "roughness": 1,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": null,
-      "index": "b28",
-      "roundness": null,
-      "seed": 1265256240,
-      "version": 96,
-      "versionNonce": 1480362448,
-      "isDeleted": false,
-      "boundElements": [],
-      "updated": 1775235243997,
-      "link": null,
-      "locked": false,
-      "text": "Cache\n(redis)",
-      "fontSize": 20,
-      "fontFamily": 5,
-      "textAlign": "center",
-      "verticalAlign": "middle",
-      "containerId": "yf_3Fl_iTJhYjTz_e9tQB",
-      "originalText": "Cache\n(redis)",
-      "autoResize": true,
-      "lineHeight": 1.25
+      "created": null
     },
     {
       "id": "xW5uc74Qx_H-O1gXz2Utp",
@@ -1880,7 +1967,7 @@
       "startArrowhead": "arrow",
       "endArrowhead": "arrow",
       "elbowed": false,
-      "moveMidPointsWithElement": false
+      "created": null
     },
     {
       "id": "4SAEbwRqE_y7_D-MWnWBz",
@@ -1917,7 +2004,10 @@
       "containerId": "xW5uc74Qx_H-O1gXz2Utp",
       "originalText": "Get latest count",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "09TBNGQXwDnGTlLfNWEgn",
@@ -1954,7 +2044,10 @@
       "containerId": null,
       "originalText": "Urls:\n\n- shortCode\n- originalUrl\n- createdAt\n- expiresAt\n- createdBy",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "8z7a05axRy2Cgr0mwi6tU",
@@ -1991,7 +2084,10 @@
       "containerId": null,
       "originalText": "{ shortCode: originalUrl }\ncache-aside",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "R4nDOFOZykRsfvP00h0HT",
@@ -2026,7 +2122,8 @@
       ],
       "updated": 1779886751964,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null
     },
     {
       "id": "Qyv-1lS4eFtcpduFStBRf",
@@ -2063,7 +2160,10 @@
       "containerId": "R4nDOFOZykRsfvP00h0HT",
       "originalText": "🎲 Regular RNG (e.g. Math.random())\n\nPseudorandom — starts from a seed and runs a deterministic algorithm (like a Mersenne Twister or xorshift). Given the same seed, it produces the same sequence every time.\n\n→ ⚡ Fast and cheap to compute\n→ 🔓 Predictable: if an attacker observes enough outputs, they can reconstruct the internal state and predict future values\n→ 🕐 Seed is usually just the current timestamp\n→ 🎮 Fine for games, simulations, shuffling a playlist\n\n\n\n🔐 Cryptographic RNG (e.g. crypto.getRandomValues(), crypto.randomBytes())\n\nPulls entropy from genuinely unpredictable physical sources — CPU timing jitter, mouse movement, hardware noise, OS-level entropy pools (/dev/urandom on Linux).\n\n→ 🐢 Slower, but still very fast in practice\n→ 🌀 Unpredictable: even if you see a thousand outputs, you cannot predict the next one\n→ 🚫 No reconstructible internal state\n→ 🛡️ What you use for passwords, tokens, session IDs, encryption keys\n\n\n\n⚠️ Why it matters for short code generation\n\nIf you use Math.random() to generate short link codes like abc123, an attacker could:\n\n→ 👀 Request a bunch of links, observe the generated codes\n→ 🔓 Reconstruct the RNG state\n→ 🔮 Predict what codes will be generated next — including codes belonging to other users' private links\n\nWith crypto.getRandomValues(), each output is independent and unguessable, so there's no pattern to exploit.\n\n❌ Predictable\nMath.random().toString(36).slice(2, 8)\n\n✅ Unpredictable\nconst arr = new Uint8Array(4);\ncrypto.getRandomValues(arr);\n\n💡 The short version: regular RNG is random-looking, cryptographic RNG is random-being\n\n\n\n🧠 How RNG State Reconstruction Works\n\n🔢 Pseudorandom algorithms are just math — they take a state, apply a formula, output a number, and update the state. If you can reverse the formula, you can walk backwards from outputs to state.\n\n\n📐 Example: LCG (Simple, oldest RNG)\n\nnext_state = (a × current_state + c) % m\noutput = next_state\n\n→ ⚠️ a, c, m are known public constants — if you see one output, you already know the full state because the output is the state. You can predict every future value.\n\n\n🌀 Example: Mersenne Twister (used by many languages)\n\n→ 📦 Internal state is an array of 624 integers — each output leaks one integer via a known transformation called \"tempering\"\n→ 1️⃣ Collect 624 outputs\n→ 2️⃣ Reverse the tempering transformation on each (it's invertible math)\n→ 3️⃣ You've fully reconstructed the internal state array\n→ 4️⃣ You can now call nextValue() yourself and perfectly predict all future outputs\n\noutput = temper(state[i])\n         ↕ reversible\nstate[i] = untemper(output)\n\n\n💥 Why Math.random() (xorshift128+) is especially vulnerable\n\n→ 🧩 V8 (Chrome/Node) uses xorshift128+, which has only 128 bits of state\n→ 😬 Researchers have shown you only need ~2-3 outputs to fully reconstruct it\n→ 🛠️ Public tools like seed-recovery do this automatically\n\n\n🛡️ Why CRNG is immune\n\n→ 🔒 No reconstructible state — designed with forward secrecy\n→ ♻️ State is continuously re-seeded from fresh hardware entropy\n→ 🎲 Each output is a fresh draw from physical randomness, not derived from previous ones\n\n\n🌐 Does the State Get Reused in a URL Shortener?\n\n🖥️ In Node.js (realistic)\n→ 📍 V8 initializes Math.random()'s state once on server start\n→ ☠️ Every call across every request draws from that same single continuous state\n\nRequest 1 → Math.random() → state advances 📍\nRequest 2 → Math.random() → state advances 📍\nRequest 3 → Math.random() → state advances 📍\n...all connected, all predictable once you have enough outputs\n\n\n💀 The Realistic Attack\n\nAttacker creates link → gets \"x7k2p1\" 👀\nAttacker creates link → gets \"m9q4r6\" 👀\nAttacker creates link → gets \"b3n8w5\" 👀\n// reconstructs state 🔓\n// predicts codes generated between their requests\n// those belong to other users' private links 😬\n\n\n🔑 Key Point\n\n→ 🌍 There is only one global state for the whole process — every output is part of the same predictable sequence regardless of which request triggered it\n→ ✅ This is why short code generation warrants crypto.randomBytes()",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "DmIRymBrkxfkqype2EHwu",
@@ -2098,7 +2198,8 @@
       ],
       "updated": 1779887642590,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null
     },
     {
       "id": "CYmh-hvDpw3tEXNPXDKro",
@@ -2135,7 +2236,10 @@
       "containerId": "DmIRymBrkxfkqype2EHwu",
       "originalText": "→ ⚡ Redis is particularly well-suited for managing this counter because it's single-threaded and supports atomic operations.\n→ 🧵 Being single-threaded means Redis processes one command at a time, eliminating race conditions.\n→ 🔢 Its INCR command atomically increments the counter and returns the new value in a single operation.\n→ 🔒 Because Redis is single-threaded, two simultaneous calls will always receive different values.\n→ 📊 If one gets 1000, the other gets 1001.\n→ ✅ This guarantee is what makes Redis ideal for distributed counter management.\n\nThe DB counter solution is also feasible and some cases better",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "Lm_03pr_eFEx2GGfTsUu3",
@@ -2170,7 +2274,8 @@
       ],
       "updated": 1779890362576,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null
     },
     {
       "id": "WMyLBA3kF34CJH1pK1GiU",
@@ -2207,7 +2312,10 @@
       "containerId": "Lm_03pr_eFEx2GGfTsUu3",
       "originalText": "🤔 To determine whether we should be concerned about length, we can do a little math.\n\n→ 🔢 If we have 1B URLs, when base62 encoded, this would result in a 6-character string. Here's why:\n        → 💡 1,000,000,000 in base62 is '15ftgG'\n        → 📦 This means that even with a billion URLs, our short codes would still be quite compact.\n        → 📈 At 62^6 (approximately 56 billion URLs), we'd need to move to 7-character codes, giving us capacity for 62^7 (over 3.5 trillion) URLs.\n        → 🚀 This scalability allows us to handle a massive number of URLs while keeping the codes short.",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "lgZgjAN7D7_naa0Ua4GVV",
@@ -2242,7 +2350,8 @@
       ],
       "updated": 1779887761401,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null
     },
     {
       "id": "JvaCnA3-NqFZT3S7wYGOM",
@@ -2279,7 +2388,10 @@
       "containerId": "lgZgjAN7D7_naa0Ua4GVV",
       "originalText": "Instead of going to disk we access the mapping directly from memory. This difference in access speed is significant:\n\n→ ⚡ Memory access time: ~100 nanoseconds (0.0001 ms)\n→ 💿 SSD access time: ~0.1 milliseconds\n→ 🐢 HDD access time: ~10 milliseconds\n\nThis means memory access is about 1,000x faster than SSD and 100,000x faster than HDD. In terms of operations per second:\n\n→ 🚀 Memory: Can support millions of reads per second\n→ ⚙️ SSD: ~100,000 IOPS (Input/Output Operations Per Second)\n→ 🐌 HDD: ~100-200 IOPS",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "7rL4Zj4BaKNa1HM2lXhy8",
@@ -2314,7 +2426,8 @@
       ],
       "updated": 1775273411204,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null
     },
     {
       "id": "vM-Kon9ImapOrBba0mkFc",
@@ -2351,7 +2464,10 @@
       "containerId": "7rL4Zj4BaKNa1HM2lXhy8",
       "originalText": "HMAC vs SHA-256\n\nSHA-256 is a hash function — it takes input and produces a fixed 256-bit fingerprint.\n\n→ 🔓 No secret key involved — anyone can compute it\n→ 📦 Same input always produces same output\n→ 🔍 Used for checksums, data integrity, storing passwords (with salt)\n\nHMAC (Hash-Based Message Authentication Code) is SHA-256 (or another hash) with a secret key mixed in.\nHMAC(key, message) = SHA-256(key + SHA-256(key + message))\n\n→ 🔑 Requires a secret key to produce OR verify the output\n→ 🛡️ Without the key, you can't forge a valid HMAC even if you know the message\n→ ✅ Used for API authentication, signed tokens, verifying message integrity\n\n🤔 Key Difference\n\n                                            SHA-256                HMAC\n\nSecret key                               ❌                          ✅\nAnyone can compute            ✅                          ❌\nForgeable                               ✅                          ❌\nUse case                           Integrity             Authentication\n\n💡 Simple Analogy\n\n→ 🔢 SHA-256 is a public formula — anyone can run it\n→ 🔏 HMAC is SHA-256 locked with a secret — only parties with the key can produce or verify the output\n\nSo if you just need a fingerprint of data, SHA-256. If you need to prove the message came from someone with a secret key, HMAC.",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "ipDvzWsjIUz83LAkCmqvT",
@@ -2386,7 +2502,8 @@
       ],
       "updated": 1779887781034,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null
     },
     {
       "id": "mvfLo7yiXY4DaiaFO-4rj",
@@ -2423,7 +2540,10 @@
       "containerId": "ipDvzWsjIUz83LAkCmqvT",
       "originalText": "🕐 Putting it in perspective\n\nA typical network request within the same data centre (e.g. your server talking to your Redis counter):\n\n→ ⚡ Internal network latency: ~0.1–1ms\nCompare that to everything else happening in the same write request:\n→ 🗄️ Database write (PostgreSQL): ~1–10ms\n→ 💾 Cache write (Redis): ~0.1–1ms\n→ 🔢 Hashing + encoding: ~0.01ms\n→ 🌐 The user's own internet request to your server: ~20–100ms\n\n💡 The Point\nThe user's request from their browser to your server alone takes 20–100ms. The extra internal network hop to fetch a counter adds ~0.1–1ms on top of that.\n\nTotal request time:        ~50ms\nExtra network hop:          ~0.5ms\nOverhead:                   ~1%\n\n→ 🐜 The additional network request is less than 1% of total request time\n→ 🚀 It's completely dwarfed by the user's own network latency\n→ ✅ So in practice, it is genuinely negligible and not worth optimising around",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "HRFs3cc8rZ5z7Cc7Nvx-J",
@@ -2458,7 +2578,8 @@
       ],
       "updated": 1779886953463,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null
     },
     {
       "id": "91AA0MrPfdhVrFsvlNz4f",
@@ -2495,7 +2616,10 @@
       "containerId": "HRFs3cc8rZ5z7Cc7Nvx-J",
       "originalText": "Why crypto.randomBytes Has Larger Entropy Than Math.random()\n\n\n→ Both methods produce numbers from a seed — the key difference is where that seed comes from\n\n\n🌱 Math.random() — Predictable Seed\n\n→ Uses a PRNG algorithm (e.g. xorshift128+ in V8/Chrome)\n→ Seed typically comes from something simple like the current timestamp\n→ Once the seed is set, the entire future sequence is mathematically determined\n→ Seed size: ~64 bits → only 2⁶⁴ possible sequences ever\n\n\n🔐 crypto.randomBytes() — Unpredictable Seed\n\n→ Uses a CSPRNG (Cryptographically Secure PRNG)\n→ Seed gathered from real-world physical randomness via an entropy pool:\nSourceExampleCPU timing jittertiny variations in processor speedHardware interruptskeyboard presses, mouse movesDisk I/O timinghard drive read/write delaysOS-level randomness/dev/urandom on Linux\n→ These sources are physically unpredictable and constantly changing\n→ Seed size: 256+ bits → 2²⁵⁶ possible sequences\n\n\n↔️ Tradeoff: Randomness vs Performance\n\n                                            Math.random()             crypto.randomBytes()\nSeed source           Timestamp / simple value     Hardware entropy pool\nSeed size                             ~64 bits                                 256+ bits\nPredictable?          Yes, if seed is known               Practically impossible\nSpeed                                  ⚡ Fast                     Slower (entropy harvesting)\nUse case                      Games, simulations        Security, tokens, unique IDs\n\n→ Math.random() is fine when predictability doesn't matter — it's cheaper and fast\n→ Never use Math.random() for security-sensitive contexts (auth tokens, session IDs, crypto keys) ⚠️\n\n\n🌌 How Much Bigger is 2²⁵⁶?\n\n→ 2⁶⁴ ≈ 18 quintillion\n→ 2²⁵⁶ ≈ a number with 77 digits — more than atoms in the observable universe\n→ Brute-forcing a crypto.randomBytes() seed is computationally impossible with current or foreseeable hardware\n\n\nOne-liner\n\n→ Math.random() derives randomness from a simple, guessable seed — crypto.randomBytes() harvests it from chaotic, physical hardware events, making its entropy space incomparably larger",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "Lq7ALzX64Cc6D-l9thGmV",
@@ -2530,7 +2654,8 @@
       ],
       "updated": 1779892030020,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null
     },
     {
       "id": "S-X7aDILIN8xy7o6hgKsj",
@@ -2567,7 +2692,10 @@
       "containerId": "Lq7ALzX64Cc6D-l9thGmV",
       "originalText": "Redis & PostgreSQL: Leader Election\n\n\n🐘 PostgreSQL — No Built-in Election\n\n→ Relies on external tools — most common is Patroni (uses etcd, Consul, or ZooKeeper)\n→ Patroni agents race to acquire a distributed lock — lock holder = leader\n→ Leader renews lock via heartbeats; if it stops, lock expires → others race to acquire it\n→ New primary promoted automatically, replicas re-pointed\n→ ⚠️ Requires external dependency (etcd/Consul) and failover takes seconds\n\n\n🔴 Redis Sentinel — Built-in, Instance-level\n\n→ Sentinel nodes monitor the primary and each other via heartbeats\n→ On failure, Sentinels vote — requires quorum majority to confirm primary is down\n→ One Sentinel is elected leader → promotes the replica with the most up-to-date replication offset\n→ ⚠️ Needs minimum 3 Sentinel nodes for reliable quorum\n→ ⚠️ Small data loss window if primary dies before replicating latest writes\n\n\n🔴 Redis Cluster — Built-in, Per-shard\n\n→ No Sentinel — election is fully self-contained via gossip protocol\n→ Each shard elects its own leader independently — multiple shards can failover simultaneously ✅\n→ On primary failure, replicas wait a random delay → request votes from other primaries → first to get majority wins\n→ Cluster refuses writes if fewer than half the primaries are reachable — prevents split-brain ✅\n→ ⚠️ More complex — many moving parts across shards\n\nComparison\n\n\n                                   PostgreSQL (Patroni)                  Redis Sentinel                  Redis Cluster\nBuilt-in?                         ❌ External tool                               ✅                                     ✅\nConsensus via    etcd / Consul / ZooKeeper               Sentinel quorum         Gossip vote among primaries\nElection scope                Whole instance                    Whole instance                 Per shard\nExternal dependency     ✅ Required                           3+ Sentinel nodes             ❌ None\nSimultaneous failovers          ❌                                            ❌                                      ✅\nSplit-brain protection  Via consensus store                 Via quorum                   Refuses writes without majority\nData loss risk                 Minimal (sync replicas)           Small window                   Small window\n\n\nOne-liner\n\n→ Postgres outsources election to a consensus store; Sentinel uses a quorum vote across dedicated monitor nodes; Cluster does it internally per shard via gossip — progressively more self-contained but more complex",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     },
     {
       "id": "H9_M5HqJaAnW7sScLugfq",
@@ -2591,18 +2719,20 @@
         "type": 2
       },
       "seed": 2026101855,
-      "version": 108,
-      "versionNonce": 731776991,
-      "isDeleted": false,
+      "version": 109,
+      "versionNonce": 847318214,
+      "isDeleted": true,
       "boundElements": [
         {
           "type": "text",
           "id": "MjaYASWNvxYxvBFTia84K"
         }
       ],
-      "updated": 1779894523503,
+      "updated": 1797299587228,
       "link": null,
-      "locked": false
+      "locked": false,
+      "created": null,
+      "arc": null
     },
     {
       "id": "MjaYASWNvxYxvBFTia84K",
@@ -2624,11 +2754,11 @@
       "index": "b2Y",
       "roundness": null,
       "seed": 1978071167,
-      "version": 81,
-      "versionNonce": 2096981297,
-      "isDeleted": false,
+      "version": 82,
+      "versionNonce": 2071431834,
+      "isDeleted": true,
       "boundElements": [],
-      "updated": 1779894529798,
+      "updated": 1797299587228,
       "link": null,
       "locked": false,
       "text": "Bloom\nFilters",
@@ -2639,7 +2769,10 @@
       "containerId": "H9_M5HqJaAnW7sScLugfq",
       "originalText": "Bloom Filters",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "created": null,
+      "labelPosition": null,
+      "baseFontSize": null
     }
   ],
   "appState": {
